@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Price of Everything | Economics Decoded</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #FAFAF8;
+            --ink: #1A1A1A;
+            --navy: #1A1A2E;
+            --muted: #666666;
+            --border: rgba(26, 26, 26, 0.1);
+            --f-sans: 'Inter', sans-serif;
+            --f-serif: 'Playfair Display', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--ink);
+            font-family: var(--f-sans);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        h1 {
+            font-family: var(--f-serif);
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--muted);
+            font-weight: 300;
+        }
+
+        /* Grid View */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--ink);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.05);
+        }
+
+        .product-card .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-card h3 {
+            font-family: var(--f-serif);
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-card .price {
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        /* Detail View */
+        #detail-view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 3rem;
+            padding: 0.5rem 0;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--ink);
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .detail-header h2 {
+            font-family: var(--f-serif);
+            font-size: 2.5rem;
+        }
+
+        .detail-header .retail-price {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--muted);
+        }
+
+        /* Stacked Bar */
+        .stacked-bar {
+            width: 100%;
+            height: 60px;
+            display: flex;
+            background: #eee;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .bar-segment {
+            height: 100%;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 0;
+        }
+
+        /* Iceberg Fact */
+        .iceberg-box {
+            background: var(--navy);
+            color: white;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .iceberg-box h4 {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 1rem;
+            opacity: 0.6;
+        }
+
+        .iceberg-box p {
+            font-family: var(--f-serif);
+            font-size: 1.75rem;
+            line-height: 1.3;
+            font-style: italic;
+        }
+
+        /* Legend & Accordion */
+        .breakdown-list {
+            margin-bottom: 4rem;
+        }
+
+        .layer-item {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .layer-trigger {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .layer-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .layer-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .layer-stats {
+            display: flex;
+            gap: 2rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .layer-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            padding-bottom: 0;
+        }
+
+        .layer-content.active {
+            max-height: 300px;
+            padding-bottom: 1.5rem;
+        }
+
+        .explanation-text {
+            font-size: 1rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            max-width: 700px;
+        }
+
+        .concept-badge {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 4px;
+        }
+
+        /* Key Insight */
+        .insight-section {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 3rem;
+        }
+
+        .insight-section h3 {
+            font-family: var(--f-serif);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .insight-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--ink);
+        }
+
+        footer {
+            margin-top: 8rem;
+            text-align: center;
+            padding-bottom: 4rem;
+        }
+
+        .disclaimer {
+            font-size: 0.8rem;
+            font-style: italic;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .stacked-bar { height: auto; flex-direction: column; }
+            .bar-segment { height: 20px; width: 100% !important; }
+            .detail-header { flex-direction: column; gap: 0.5rem; }
+            .layer-stats { display: none; }
+            .insight-section { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>The Price of Everything</h1>
+            <p class="subtitle">Every product hides an economics lesson. Pick one.</p>
+        </header>
+
+        <main id="app">
+            <!-- Grid View -->
+            <div id="grid-view" class="product-grid"></div>
+
+            <!-- Detail View -->
+            <div id="detail-view">
+                <button class="back-btn" onclick="showGrid()">
+                    <i data-lucide="arrow-left"></i> Back to products
+                </button>
+                
+                <div id="product-content"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p class="disclaimer">Cost breakdowns are illustrative estimates based on publicly available industry data. Figures represent approximate order-of-magnitude proportions, not audited financial statements.</p>
+        </footer>
+    </div>
+
+    <script>
+        const products = [
+            {
+                id: "big-mac",
+                name: "Big Mac",
+                price: 5.69,
+                emoji: "🍔",
+                layers: [
+                    { name: "Raw Ingredients", percentage: 28, color: "#D4A373", concept: "Comparative Advantage", explanation: "Global sourcing allows McDonald's to buy beef and wheat from regions where they are produced most efficiently. This illustrates Comparative Advantage, where trade benefits all parties by focusing on lower opportunity costs." },
+                    { name: "Store Labor", percentage: 25, color: "#A3B18A", concept: "Marginal Cost Pricing", explanation: "The cost of the person flipping the burger is a variable cost that directly impacts the price of each additional unit. Marginal Cost Pricing ensures that the price covers the cost of producing one more Big Mac." },
+                    { name: "Occupancy & Utilities", percentage: 15, color: "#588157", concept: "Economies of Scale", explanation: "High-volume sales spread fixed costs like rent and electricity across millions of burgers. Economies of Scale allow large chains to maintain lower per-unit costs than independent diners." },
+                    { name: "Marketing & Admin", percentage: 12, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "Massive advertising spend signals quality and consistency to consumers, reducing their search costs. This Brand Premium as Signaling justifies a price higher than a generic burger." },
+                    { name: "Logistics", percentage: 8, color: "#344E41", concept: "Vertical Integration", explanation: "McDonald's tightly controls its supply chain to minimize disruptions and middleman fees. Vertical Integration reduces transaction costs and ensures a steady flow of ingredients." },
+                    { name: "Profit Margin", percentage: 12, color: "#264653", concept: "Market Power", explanation: "McDonald's ability to set prices above marginal cost reflects its significant influence in the fast-food industry. Market Power allows firms to capture surplus from consumers." }
+                ],
+                insight: "The Big Mac Index is a real economic tool used to measure Purchasing Power Parity (PPP) between nations. Because the burger is identical globally but priced differently, it reveals whether a currency is undervalued or overvalued. This demonstrates that exchange rates don't always reflect the actual cost of living.",
+                iceberg: "The packaging and logistics often cost more than the actual beef in your burger."
+            },
+            {
+                id: "iphone-15",
+                name: "iPhone 15",
+                price: 799.00,
+                emoji: "📱",
+                layers: [
+                    { name: "Components (BOM)", percentage: 35, color: "#D4A373", concept: "Comparative Advantage", explanation: "Specialized components like the A-series chip are designed in California but manufactured in Taiwan. This global division of labor leverages Comparative Advantage to produce high-tech goods efficiently." },
+                    { name: "Assembly Labor", percentage: 4, color: "#A3B18A", concept: "Labor Theory of Value", explanation: "The physical assembly is a tiny fraction of the cost, debunking the Labor Theory of Value which suggests price is determined by labor hours. Instead, value is driven by utility and scarcity." },
+                    { name: "R&D", percentage: 18, color: "#8D99AE", concept: "Sunk Costs", explanation: "Billions are spent on engineering before a single unit is sold. These Sunk Costs must be recovered through high margins, but they don't influence the price of the next unit produced." },
+                    { name: "Marketing", percentage: 10, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "Apple's marketing creates a status symbol that signals reliability and wealth. This Brand Premium as Signaling allows for higher prices than technically similar competitors." },
+                    { name: "Retail & Logistics", percentage: 8, color: "#F4A261", concept: "Vertical Integration", explanation: "Apple owns its retail stores and controls its logistics to capture more of the value chain. Vertical Integration ensures a premium customer experience and higher overall margins." },
+                    { name: "Profit Margin", percentage: 25, color: "#264653", concept: "Monopoly Pricing", explanation: "Apple's unique ecosystem creates a 'walled garden' that reduces competition. This allows for Monopoly Pricing, where the firm can set prices significantly above the cost of production." }
+                ],
+                insight: "The iPhone's price is a masterclass in price skimming. By launching at a high price point, Apple captures the maximum 'consumer surplus' from early adopters who are willing to pay a premium. Over time, older models are discounted to capture more price-sensitive segments of the market.",
+                iceberg: "The software you use every day costs Apple almost nothing to distribute to you once it's built."
+            },
+            {
+                id: "nike-af1",
+                name: "Nike Air Force 1",
+                price: 115.00,
+                emoji: "👟",
+                layers: [
+                    { name: "Materials", percentage: 15, color: "#D4A373", concept: "Economies of Scale", explanation: "Buying leather and rubber in massive quantities reduces the per-unit cost significantly. Economies of Scale allow Nike to produce high-quality materials at a fraction of the cost of a small cobbler." },
+                    { name: "Factory Labor", percentage: 5, color: "#A3B18A", concept: "Comparative Advantage", explanation: "Manufacturing is outsourced to countries with lower labor costs but high technical skill. This leverages Comparative Advantage to keep production costs low while maintaining quality." },
+                    { name: "Shipping & Duties", percentage: 10, color: "#344E41", concept: "Externalities", explanation: "The environmental impact of global shipping is often not reflected in the price. These Externalities represent costs borne by society rather than the manufacturer or consumer." },
+                    { name: "Marketing & Endorsements", percentage: 15, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "Paying athletes millions to wear the shoes signals performance and cultural relevance. This Brand Premium as Signaling turns a utility item into a high-demand fashion statement." },
+                    { name: "Retail Markup", percentage: 45, color: "#F4A261", concept: "Price Discrimination", explanation: "Retailers mark up shoes to cover their own overhead and profit. This allows for Price Discrimination, as different retailers can target different customer segments with varying price points." },
+                    { name: "Nike Profit", percentage: 10, color: "#264653", concept: "Market Power", explanation: "Nike's dominant market share allows it to maintain healthy profits despite high marketing spend. Market Power is the ability of a firm to influence the price of its products." }
+                ],
+                insight: "The retail markup is the largest single component of a sneaker's price. This is because physical stores face high fixed costs like rent and staff, and they take on the risk of unsold inventory. You aren't just paying for the shoe; you're paying for the convenience of trying it on in a prime location.",
+                iceberg: "The celebrity endorsement on the box often costs more than the person who actually made the shoe."
+            },
+            {
+                id: "t-shirt",
+                name: "Cotton T-Shirt",
+                price: 30.00,
+                emoji: "👕",
+                layers: [
+                    { name: "Raw Cotton", percentage: 10, color: "#D4A373", concept: "Comparative Advantage", explanation: "Cotton is grown in regions with the best climate and soil, then shipped globally. This illustrates Comparative Advantage, where countries specialize in what they produce most efficiently." },
+                    { name: "Spinning & Weaving", percentage: 15, color: "#A3B18A", concept: "Economies of Scale", explanation: "Automated mills process thousands of tons of cotton, lowering the cost per yard. Economies of Scale make mass-produced fabric much cheaper than hand-woven alternatives." },
+                    { name: "Garment Labor", percentage: 12, color: "#588157", concept: "Labor Theory of Value", explanation: "The time spent sewing is a significant part of the cost, but the final price is determined by market demand. This shows why the Labor Theory of Value is often an incomplete explanation for pricing." },
+                    { name: "Logistics", percentage: 13, color: "#344E41", concept: "Vertical Integration", explanation: "Fast fashion brands often own their supply chains to react quickly to trends. Vertical Integration reduces the time and cost of moving goods from factory to store." },
+                    { name: "Marketing", percentage: 10, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "A simple logo can double the price of a plain shirt. This Brand Premium as Signaling tells others about the wearer's tastes and economic status." },
+                    { name: "Retail Markup & Profit", percentage: 40, color: "#F4A261", concept: "Deadweight Loss", explanation: "High markups can lead to unsold inventory that is eventually destroyed or heavily discounted. This inefficiency is a form of Deadweight Loss, where potential value is lost to the economy." }
+                ],
+                insight: "Fast fashion relies on 'planned obsolescence'—not that the shirt falls apart, but that the style becomes 'old' within weeks. By artificially shortening the fashion cycle, brands increase the 'velocity of consumption,' forcing you to buy more frequently to maintain your social signaling.",
+                iceberg: "The cost to ship this shirt across the ocean is often less than the cost of the plastic bag it's sold in."
+            },
+            {
+                id: "gasoline",
+                name: "Gallon of Gasoline",
+                price: 3.50,
+                emoji: "⛽",
+                layers: [
+                    { name: "Crude Oil", percentage: 55, color: "#D4A373", concept: "Marginal Cost Pricing", explanation: "The price of oil is set on global markets based on the cost of the last barrel produced. Marginal Cost Pricing means that even cheap oil is sold at the price of the most expensive oil needed to meet demand." },
+                    { name: "Refining", percentage: 14, color: "#A3B18A", concept: "Economies of Scale", explanation: "Massive refineries process millions of barrels, making the chemical transformation affordable. Economies of Scale are essential in heavy industry to manage high fixed capital costs." },
+                    { name: "Distribution", percentage: 11, color: "#344E41", concept: "Vertical Integration", explanation: "Oil companies often own the pipelines and trucks that move fuel. Vertical Integration helps manage the extreme volatility and safety risks of the energy supply chain." },
+                    { name: "Taxes", percentage: 15, color: "#E76F51", concept: "Externalities", explanation: "Gas taxes are intended to offset the environmental and infrastructure damage caused by driving. These taxes attempt to 'internalize' Externalities that aren't captured in the market price." },
+                    { name: "Retail Margin", percentage: 5, color: "#264653", concept: "Market Power", explanation: "Gas stations make very little on fuel, often using it as a 'loss leader' to get you into the convenience store. Their low Market Power in fuel sales is offset by high margins on snacks." }
+                ],
+                insight: "Gasoline is a 'highly inelastic' good, meaning people keep buying it even when the price rises because they have few immediate alternatives. This allows governments to use gas taxes as a reliable source of revenue, but it also means price spikes act as a direct tax on the working class.",
+                iceberg: "The gas station owner usually makes more profit from the Snickers bar you buy than the 15 gallons of gas you pumped."
+            },
+            {
+                id: "latte",
+                name: "Starbucks Latte",
+                price: 5.25,
+                emoji: "☕",
+                layers: [
+                    { name: "Coffee Beans", percentage: 4, color: "#D4A373", concept: "Comparative Advantage", explanation: "Beans are grown in the 'Coffee Belt' where the climate is ideal. This leverages Comparative Advantage, as these regions can produce high-quality beans at a lower opportunity cost." },
+                    { name: "Milk & Ingredients", percentage: 6, color: "#A3B18A", concept: "Economies of Scale", explanation: "Starbucks buys massive quantities of milk, securing lower prices than a local cafe. Economies of Scale allow them to maintain consistent quality across thousands of locations." },
+                    { name: "Labor", percentage: 25, color: "#588157", concept: "Labor Theory of Value", explanation: "The skill and time of the barista are central to the experience. While labor adds value, the price is ultimately set by what the market will bear, not just the hours worked." },
+                    { name: "Rent & Utilities", percentage: 20, color: "#344E41", concept: "Opportunity Cost", explanation: "Starbucks pays a premium for 'Main and Main' locations with high foot traffic. The high rent reflects the Opportunity Cost of that space, which could have been used for other high-value retail." },
+                    { name: "Marketing & Brand", percentage: 15, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "The green mermaid logo signals a predictable, 'third place' environment. This Brand Premium as Signaling allows Starbucks to charge significantly more than a generic deli coffee." },
+                    { name: "Profit", percentage: 30, color: "#264653", concept: "Price Discrimination", explanation: "Customizations like extra shots or oat milk are high-margin add-ons. This is a form of Price Discrimination, where customers with higher 'willingness to pay' contribute more to the bottom line." }
+                ],
+                insight: "You aren't paying for coffee; you're paying for 'The Third Place'—a location between home and work. Starbucks' real product is the reliable atmosphere, clean bathroom, and Wi-Fi. The coffee is simply the 'rent' you pay to occupy that space for an hour.",
+                iceberg: "The paper cup and plastic lid often cost more than the actual coffee beans inside them."
+            },
+            {
+                id: "bottled-water",
+                name: "Bottled Water (500ml)",
+                price: 1.50,
+                emoji: "💧",
+                layers: [
+                    { name: "Water", percentage: 0.1, color: "#D4A373", concept: "Marginal Cost Pricing", explanation: "The water itself is nearly free, often sourced from municipal supplies. Its price illustrates that in a market, value is driven by convenience and packaging, not the raw resource." },
+                    { name: "Packaging (PET)", percentage: 15, color: "#A3B18A", concept: "Economies of Scale", explanation: "Plastic bottles are produced by the billions, making them incredibly cheap per unit. Economies of Scale are the only reason a complex chemical product like a bottle can cost pennies." },
+                    { name: "Manufacturing", percentage: 10, color: "#588157", concept: "Vertical Integration", explanation: "Large water brands often blow their own bottles on-site to save on shipping empty containers. This Vertical Integration minimizes logistics costs and maximizes efficiency." },
+                    { name: "Logistics", percentage: 25, color: "#344E41", concept: "Externalities", explanation: "Shipping heavy water across the country creates significant carbon emissions. These Externalities are rarely included in the price, meaning the true cost to the environment is much higher." },
+                    { name: "Marketing", percentage: 20, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Brands spend heavily to convince you their water is 'purer' than tap. This exploits Information Asymmetry, where the consumer cannot easily verify the quality difference themselves." },
+                    { name: "Retail Markup & Profit", percentage: 29.9, color: "#F4A261", concept: "Monopoly Pricing", explanation: "In places like airports or stadiums, you have no choice but to buy the available brand. This local Monopoly Pricing allows for markups of 500% or more over grocery store prices." }
+                ],
+                insight: "Bottled water is the ultimate example of 'selling convenience.' Most bottled water is simply filtered tap water, but by putting it in a portable, chilled container, companies create 'utility of place and time.' You are paying for the bottle and the refrigerator, not the liquid.",
+                iceberg: "The water itself costs less than 0.1% of what you pay."
+            },
+            {
+                id: "amazon-prime",
+                name: "Amazon Prime (Monthly)",
+                price: 14.99,
+                emoji: "📦",
+                layers: [
+                    { name: "Shipping Costs", percentage: 50, color: "#D4A373", concept: "Economies of Scale", explanation: "Amazon's massive volume allows it to negotiate deep discounts with carriers or run its own fleet. Economies of Scale turn shipping from a variable cost into a competitive moat." },
+                    { name: "Video Content", percentage: 25, color: "#A3B18A", concept: "Sunk Costs", explanation: "Billions are spent on original shows to keep you in the ecosystem. These are Sunk Costs; once the show is made, the cost to show it to one more person is zero." },
+                    { name: "Data Centers (AWS)", percentage: 10, color: "#588157", concept: "Network Effects", explanation: "The infrastructure powering Prime also powers much of the internet. This creates Network Effects, where the more people use the platform, the more efficient and valuable it becomes." },
+                    { name: "Admin & Marketing", percentage: 10, color: "#E9C46A", concept: "Rent Seeking", explanation: "Amazon uses its platform to push its own products and services. Some critics call this Rent Seeking, as the company uses its market position to capture value without necessarily creating new wealth." },
+                    { name: "Profit Margin", percentage: 5, color: "#264653", concept: "Market Power", explanation: "Amazon often keeps Prime margins low to drive total retail volume. Their Market Power comes from being the 'everything store' where consumers start their search." }
+                ],
+                insight: "Amazon Prime is a 'lock-in' strategy designed to eliminate the 'search cost' of shopping. Once you've paid the membership fee, the 'marginal cost' of shipping for your next order is zero, making you far more likely to buy from Amazon without checking other stores.",
+                iceberg: "Amazon actually loses money on many Prime members who order frequently, but they make it back by owning your entire shopping habit."
+            },
+            {
+                id: "netflix",
+                name: "Netflix Subscription",
+                price: 15.49,
+                emoji: "🎬",
+                layers: [
+                    { name: "Content Production", percentage: 55, color: "#D4A373", concept: "Sunk Costs", explanation: "Netflix spends billions upfront to create shows like 'Stranger Things.' These are Sunk Costs that don't change regardless of how many people actually watch the show." },
+                    { name: "Technology & Streaming", percentage: 15, color: "#A3B18A", concept: "Economies of Scale", explanation: "The cost of the streaming platform is spread across 200+ million users. Economies of Scale mean that adding one more subscriber costs Netflix almost nothing in technical terms." },
+                    { name: "Marketing", percentage: 15, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Trailers and buzz are used to signal quality in a crowded market. This helps overcome Information Asymmetry, where users don't know if a show is good until they've already spent time watching it." },
+                    { name: "Admin & General", percentage: 10, color: "#588157", concept: "Market Power", explanation: "As the pioneer of streaming, Netflix enjoys a brand advantage that allows it to raise prices periodically. This Market Power is tested every time a new competitor like Disney+ enters the fray." },
+                    { name: "Profit", percentage: 5, color: "#264653", concept: "Monopoly Pricing", explanation: "While not a total monopoly, Netflix's unique library gives it 'monopolistic competition.' This allows it to set prices based on the unique value of its content rather than just the cost of delivery." }
+                ],
+                insight: "Netflix is in a 'Red Queen's Race'—it must spend more and more on content just to keep its current subscribers from leaving. This is because digital content is a 'non-rivalrous' good, but the attention of the consumer is a strictly limited resource.",
+                iceberg: "Netflix knows exactly which minute of which show made you decide not to cancel your subscription this month."
+            },
+            {
+                id: "textbook",
+                name: "College Textbook",
+                price: 200.00,
+                emoji: "📚",
+                layers: [
+                    { name: "Author Royalties", percentage: 12, color: "#D4A373", concept: "Labor Theory of Value", explanation: "Authors spend years writing, but their pay is a small slice of the final price. This highlights that value in a market is often captured by the distributor rather than the creator." },
+                    { name: "Editorial & Design", percentage: 15, color: "#A3B18A", concept: "Sunk Costs", explanation: "The cost to edit and layout a book is incurred before a single copy is sold. These Sunk Costs are high for specialized academic material with a limited audience." },
+                    { name: "Printing & Paper", percentage: 10, color: "#588157", concept: "Economies of Scale", explanation: "Small print runs for niche subjects mean higher per-book costs. Unlike bestsellers, textbooks can't fully leverage Economies of Scale, driving up the price for students." },
+                    { name: "Marketing & Sales", percentage: 18, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Sales reps must convince professors, not students, to adopt the book. This Information Asymmetry means the person choosing the product isn't the one paying for it." },
+                    { name: "Publisher Profit", percentage: 25, color: "#264653", concept: "Monopoly Pricing", explanation: "If a professor assigns a specific book, students have no choice but to buy it. This 'captive market' allows publishers to engage in Monopoly Pricing for required materials." },
+                    { name: "Retailer Markup", percentage: 20, color: "#F4A261", concept: "Price Discrimination", explanation: "Bookstores mark up prices to cover their own costs. They often use Price Discrimination by offering 'new' vs 'used' books to capture different student budgets." }
+                ],
+                insight: "Textbooks are a classic 'Principal-Agent Problem.' The professor (the agent) chooses the book, but the student (the principal) pays for it. Because the professor doesn't feel the price pain, publishers have little incentive to keep costs low, leading to prices that far exceed the cost of production.",
+                iceberg: "The 'new edition' often contains only minor changes specifically designed to kill the resale value of the previous year's used books."
+            },
+            {
+                id: "coca-cola",
+                name: "Coca-Cola (Can)",
+                price: 1.25,
+                emoji: "🥤",
+                layers: [
+                    { name: "Ingredients (Syrup)", percentage: 5, color: "#D4A373", concept: "Comparative Advantage", explanation: "The secret formula is produced centrally and shipped as concentrate. This leverages Comparative Advantage by keeping high-value production in one place while outsourcing bottling." },
+                    { name: "Packaging (Aluminum)", percentage: 20, color: "#A3B18A", concept: "Economies of Scale", explanation: "Coke is the world's largest buyer of aluminum cans, securing prices no one else can match. Economies of Scale are the primary reason a can of soda is so affordable." },
+                    { name: "Bottling & Labor", percentage: 15, color: "#588157", concept: "Vertical Integration", explanation: "Coke uses a network of franchised bottlers to manage local production. This 'quasi-Vertical Integration' allows the parent company to scale without the risk of owning every factory." },
+                    { name: "Logistics", percentage: 15, color: "#344E41", concept: "Externalities", explanation: "The massive carbon footprint of moving heavy liquid is a cost to the planet. These Externalities are not fully priced into the soda, making it artificially cheap for the consumer." },
+                    { name: "Marketing", percentage: 25, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "Coke spends billions to associate its brand with 'happiness.' This Brand Premium as Signaling ensures that consumers reach for a red can over a generic store brand." },
+                    { name: "Retailer & Profit", percentage: 20, color: "#264653", concept: "Market Power", explanation: "Coke's dominant shelf space makes it a 'must-carry' for every store. This Market Power allows it to maintain consistent pricing and high margins globally." }
+                ],
+                insight: "Coca-Cola is essentially a marketing company that happens to sell liquid. The 'product' isn't the sugar water; it's the brand equity built over a century. In blind taste tests, people often can't tell the difference between Coke and generic brands, yet they consistently pay a premium for the label.",
+                iceberg: "The aluminum can is significantly more expensive to produce than the soda inside it."
+            },
+            {
+                id: "mcd-coffee",
+                name: "McDonald's Coffee",
+                price: 1.50,
+                emoji: "☕",
+                layers: [
+                    { name: "Coffee & Water", percentage: 8, color: "#D4A373", concept: "Economies of Scale", explanation: "McDonald's buys coffee beans in such massive quantities that their cost per cup is incredibly low. Economies of Scale allow them to offer a premium product at a 'value' price point." },
+                    { name: "Cup, Lid & Sleeve", percentage: 12, color: "#A3B18A", concept: "Marginal Cost Pricing", explanation: "The packaging is a significant part of the variable cost for every cup sold. Marginal Cost Pricing ensures that even at low prices, the cost of the physical materials is covered." },
+                    { name: "Labor", percentage: 30, color: "#588157", concept: "Opportunity Cost", explanation: "The time a worker spends making coffee is time they aren't making burgers. This Opportunity Cost is factored into the price to ensure the most profitable use of staff time." },
+                    { name: "Occupancy", percentage: 20, color: "#344E41", concept: "Sunk Costs", explanation: "The restaurant is already there for the burgers, so the coffee just helps cover the rent. These Sunk Costs make coffee a highly profitable 'add-on' for the business." },
+                    { name: "Profit Margin", percentage: 30, color: "#264653", concept: "Market Power", explanation: "McDonald's uses coffee to compete with high-end cafes, leveraging its convenience. Their Market Power comes from having a location on almost every major corner." }
+                ],
+                insight: "McDonald's coffee is a 'loss leader' or 'low-margin hook' designed to get you in the door. Once you're there for the $1.50 coffee, you're much more likely to buy a high-margin breakfast sandwich. The coffee isn't the profit center; your hunger is.",
+                iceberg: "McDonald's coffee is often ranked higher in quality than Starbucks in blind taste tests, despite costing 70% less."
+            },
+            {
+                id: "tylenol",
+                name: "Tylenol (100ct)",
+                price: 12.00,
+                emoji: "💊",
+                layers: [
+                    { name: "Active Ingredient", percentage: 2, color: "#D4A373", concept: "Marginal Cost Pricing", explanation: "Acetaminophen is a generic chemical that costs almost nothing to manufacture. Its price reflects that in pharmaceuticals, the physical product is rarely the main cost driver." },
+                    { name: "Manufacturing & QC", percentage: 8, color: "#A3B18A", concept: "Economies of Scale", explanation: "Massive factories produce millions of pills with extreme precision. Economies of Scale are vital to offset the high cost of maintaining sterile, regulated environments." },
+                    { name: "R&D & Legal", percentage: 20, color: "#8D99AE", concept: "Sunk Costs", explanation: "The cost to develop and test the drug was paid decades ago. These Sunk Costs are long gone, but the brand must still cover ongoing legal and regulatory compliance." },
+                    { name: "Marketing", percentage: 35, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Tylenol spends heavily to build trust so you don't buy the generic version. This exploits Information Asymmetry, as consumers fear a cheaper pill might be less effective." },
+                    { name: "Retail Markup", percentage: 25, color: "#F4A261", concept: "Price Discrimination", explanation: "Pharmacies mark up name brands more than generics. This is a form of Price Discrimination, targeting customers who are 'risk-averse' and willing to pay for a known name." },
+                    { name: "Profit", percentage: 10, color: "#264653", concept: "Market Power", explanation: "Tylenol's brand dominance gives it significant influence over shelf placement. This Market Power allows it to charge 3-4 times more than the identical store-brand version." }
+                ],
+                insight: "Tylenol is the perfect example of 'Brand Equity' overcoming 'Commoditization.' Chemically, the generic store brand is identical, but Tylenol's decades of marketing have created a 'psychological safety' that people are willing to pay a 300% premium for.",
+                iceberg: "The generic version of this medicine is chemically identical and usually costs 70% less."
+            },
+            {
+                id: "flight",
+                name: "Domestic Flight",
+                price: 350.00,
+                emoji: "✈️",
+                layers: [
+                    { name: "Fuel", percentage: 25, color: "#D4A373", concept: "Externalities", explanation: "Jet fuel is a major cost and a major source of carbon emissions. These Externalities—the environmental cost—are often not fully reflected in the ticket price." },
+                    { name: "Labor (Crew & Ground)", percentage: 20, color: "#A3B18A", concept: "Marginal Cost Pricing", explanation: "The cost of the pilots and flight attendants is fixed for the flight, but the price of the last seat sold is highly variable. Marginal Cost Pricing helps airlines fill planes at any price." },
+                    { name: "Aircraft Lease & Maint", percentage: 15, color: "#588157", concept: "Sunk Costs", explanation: "The plane costs millions whether it flies or sits on the ground. These Sunk Costs drive airlines to keep planes in the air as much as possible to spread the expense." },
+                    { name: "Airport Fees", percentage: 10, color: "#344E41", concept: "Regulatory Capture", explanation: "Airlines pay for 'slots' at busy airports, which can limit new competition. This can lead to Regulatory Capture, where established players influence the rules to keep their market share." },
+                    { name: "Marketing & GDS", percentage: 10, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Airlines pay to appear in search engines and booking sites. This helps overcome Information Asymmetry, allowing consumers to compare complex routes and prices." },
+                    { name: "Profit & Taxes", percentage: 20, color: "#264653", concept: "Price Discrimination", explanation: "Airlines use complex algorithms to charge different prices for the same seat. This is advanced Price Discrimination, charging business travelers more than vacationers." }
+                ],
+                insight: "Airlines practice 'Yield Management,' a form of dynamic pricing where the person sitting next to you likely paid a completely different price for the same service. They are selling 'perishable inventory'—once the plane takes off, an empty seat has a value of zero forever.",
+                iceberg: "The airline often makes more money from selling frequent flyer miles to credit card companies than from actually flying passengers."
+            },
+            {
+                id: "bread",
+                name: "Loaf of Bread",
+                price: 3.00,
+                emoji: "🍞",
+                layers: [
+                    { name: "Wheat & Ingredients", percentage: 15, color: "#D4A373", concept: "Comparative Advantage", explanation: "Wheat is grown in the 'breadbaskets' of the world and traded globally. This leverages Comparative Advantage, ensuring a steady supply of cheap grain regardless of local harvests." },
+                    { name: "Baking & Energy", percentage: 20, color: "#A3B18A", concept: "Economies of Scale", explanation: "Industrial bakeries produce thousands of loaves an hour, far more efficiently than a home baker. Economies of Scale are what make bread a 'staple' that almost everyone can afford." },
+                    { name: "Packaging", percentage: 10, color: "#588157", concept: "Marginal Cost Pricing", explanation: "The plastic bag and tie are small but necessary variable costs. Marginal Cost Pricing ensures that every loaf sold contributes to covering these immediate production expenses." },
+                    { name: "Logistics", percentage: 25, color: "#344E41", concept: "Opportunity Cost", explanation: "Bread is bulky and has a short shelf life, taking up valuable truck space. The high logistics cost reflects the Opportunity Cost of not shipping more durable, higher-value goods." },
+                    { name: "Retail Markup", percentage: 25, color: "#F4A261", concept: "Market Power", explanation: "Grocery stores use bread as a 'destination item' to draw people to the back of the store. Their Market Power allows them to set prices that encourage you to walk past other high-margin items." },
+                    { name: "Profit", percentage: 5, color: "#264653", concept: "Deadweight Loss", explanation: "Bread that goes stale and is thrown away represents a loss of economic value. This Deadweight Loss is built into the price to account for the inherent waste in the fresh food supply chain." }
+                ],
+                insight: "Bread is a 'Giffen Good' in some economic theories—a product that people consume more of as their income falls because they can no longer afford more expensive calories like meat. It is the fundamental floor of the global food economy.",
+                iceberg: "The plastic bag and the diesel to deliver the loaf often cost more than the wheat used to bake it."
+            },
+            {
+                id: "airpods",
+                name: "AirPods Pro",
+                price: 249.00,
+                emoji: "🎧",
+                layers: [
+                    { name: "Components", percentage: 25, color: "#D4A373", concept: "Comparative Advantage", explanation: "Miniaturized sensors and batteries are sourced from specialized global hubs. This leverages Comparative Advantage, as no single country could produce all the high-tech parts as efficiently." },
+                    { name: "Assembly", percentage: 5, color: "#A3B18A", concept: "Labor Theory of Value", explanation: "The physical labor of putting them together is a small part of the cost. This proves that value is created by design and technology, not just the hours of manual work." },
+                    { name: "R&D & Software", percentage: 20, color: "#8D99AE", concept: "Network Effects", explanation: "The software that allows instant pairing with iPhones creates a seamless ecosystem. This generates Network Effects, where the value of the product increases because you already own other Apple devices." },
+                    { name: "Marketing", percentage: 15, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "AirPods have become a cultural icon and a status symbol. This Brand Premium as Signaling allows Apple to charge a high price for what is essentially a pair of headphones." },
+                    { name: "Logistics & Retail", percentage: 10, color: "#344E41", concept: "Vertical Integration", explanation: "Apple's control over its retail and online stores captures more profit. Vertical Integration allows them to maintain high prices by avoiding the 'double marginalization' of third-party retailers." },
+                    { name: "Profit Margin", percentage: 25, color: "#264653", concept: "Monopoly Pricing", explanation: "Because they work best within the Apple ecosystem, Apple has a 'mini-monopoly' on its own users. This allows for Monopoly Pricing, setting the price based on the unique value to an iPhone owner." }
+                ],
+                insight: "AirPods are a 'Veblen Good'—a product where demand actually increases as the price rises because the high price itself is part of the appeal. By making them expensive and highly visible (the white stems), Apple turned a utility into a social signal.",
+                iceberg: "The tiny chips inside your AirPods have more computing power than the computer that sent humans to the moon."
+            },
+            {
+                id: "movie-ticket",
+                name: "Movie Theater Ticket",
+                price: 15.00,
+                emoji: "🎟️",
+                layers: [
+                    { name: "Studio Cut", percentage: 55, color: "#D4A373", concept: "Market Power", explanation: "Major studios like Disney demand a huge slice of the ticket price for blockbusters. Their Market Power comes from owning the 'must-see' content that brings people to the theater." },
+                    { name: "Theater Labor", percentage: 15, color: "#A3B18A", concept: "Marginal Cost Pricing", explanation: "The cost of the ticket-taker and projectionist is spread across all viewers. Marginal Cost Pricing helps theaters decide when to offer 'matinee' discounts to fill empty seats." },
+                    { name: "Rent & Equipment", percentage: 20, color: "#344E41", concept: "Sunk Costs", explanation: "The building and the 4K projector are massive upfront investments. These Sunk Costs mean the theater is desperate to fill every seat, as the cost of one more viewer is nearly zero." },
+                    { name: "Marketing", percentage: 5, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Theaters promote upcoming films to build anticipation. This helps overcome Information Asymmetry, as you don't know if a movie is worth $15 until you've already paid and watched it." },
+                    { name: "Theater Profit", percentage: 5, color: "#264653", concept: "Price Discrimination", explanation: "Theaters make almost no profit on the ticket, which is why popcorn is so expensive. They use the ticket as a 'low-margin entry' to practice Price Discrimination at the concession stand." }
+                ],
+                insight: "Movie theaters are in the 'concessions business,' not the movie business. The ticket price barely covers the cost of the film and the building. The real profit comes from the 900% markup on soda and popcorn, which is where the theater actually makes its money.",
+                iceberg: "The theater often makes zero profit on your ticket during the first two weeks of a major blockbuster's release."
+            },
+            {
+                id: "levis",
+                name: "Levi's 501 Jeans",
+                price: 80.00,
+                emoji: "👖",
+                layers: [
+                    { name: "Denim & Hardware", percentage: 15, color: "#D4A373", concept: "Comparative Advantage", explanation: "Cotton is sourced globally and woven in specialized mills. This leverages Comparative Advantage, ensuring that the heavy-duty fabric is produced where costs are lowest." },
+                    { name: "Labor", percentage: 10, color: "#A3B18A", concept: "Labor Theory of Value", explanation: "Sewing heavy denim requires skill and specialized machinery. While labor is a cost, the price is driven by the brand's history and market position, not just the sewing time." },
+                    { name: "Logistics", percentage: 10, color: "#344E41", concept: "Vertical Integration", explanation: "Levi's manages a complex global supply chain to get jeans to thousands of stores. Vertical Integration helps them maintain quality and respond to changing fashion trends." },
+                    { name: "Marketing & Brand", percentage: 20, color: "#E9C46A", concept: "Brand Premium as Signaling", explanation: "The 'Red Tab' is a global symbol of rugged American style. This Brand Premium as Signaling allows Levi's to charge more than a generic pair of denim pants." },
+                    { name: "Retail Markup", percentage: 35, color: "#F4A261", concept: "Price Discrimination", explanation: "Department stores mark up jeans to cover their high overhead. They use Price Discrimination by offering sales and discounts to capture more price-sensitive shoppers." },
+                    { name: "Profit", percentage: 10, color: "#264653", concept: "Market Power", explanation: "As the inventor of the blue jean, Levi's has a unique market position. This Market Power allows them to maintain a premium price point even as competitors offer cheaper alternatives." }
+                ],
+                insight: "Levi's 501s are an 'Anchor Product'—a classic that never goes out of style. This reduces the 'inventory risk' for retailers, as they know the jeans will eventually sell. This stability allows the brand to maintain a consistent price for decades, unlike 'fast fashion' items.",
+                iceberg: "The leather patch on the back of your jeans used to be a way to prove they weren't counterfeit in the 1800s."
+            },
+            {
+                id: "milk",
+                name: "Gallon of Milk",
+                price: 4.00,
+                emoji: "🥛",
+                layers: [
+                    { name: "Farm Production", percentage: 50, color: "#D4A373", concept: "Marginal Cost Pricing", explanation: "Farmers are often 'price takers,' receiving a price set by the market based on supply and demand. Marginal Cost Pricing means they must produce efficiently to survive thin margins." },
+                    { name: "Processing & Pasteurization", percentage: 15, color: "#A3B18A", concept: "Economies of Scale", explanation: "Large dairies process thousands of gallons an hour to keep costs low. Economies of Scale are essential for a product with such a low per-unit value and high safety requirements." },
+                    { name: "Packaging", percentage: 5, color: "#588157", concept: "Vertical Integration", explanation: "Many dairies blow their own plastic jugs to save on shipping costs. This Vertical Integration is a key strategy to shave pennies off the cost of a commodity product." },
+                    { name: "Logistics (Cold Chain)", percentage: 20, color: "#344E41", concept: "Opportunity Cost", explanation: "Milk must be kept cold and moved fast, which is expensive. The high logistics cost reflects the Opportunity Cost of using refrigerated trucks for a low-value staple." },
+                    { name: "Retail Markup", percentage: 10, color: "#F4A261", concept: "Market Power", explanation: "Grocery stores often sell milk at a near-loss to get you into the store. Their Market Power is used to ensure you buy other, more profitable items while you're there." }
+                ],
+                insight: "Milk is a 'Loss Leader' in the grocery industry. Stores intentionally place it at the very back of the store, forcing you to walk past thousands of other products. They are willing to make zero profit on the milk if it means you'll pick up a box of cereal or a bag of chips on the way.",
+                iceberg: "The cost to keep the milk cold from the farm to your fridge is often higher than the cost of the milk itself."
+            },
+            {
+                id: "novel",
+                name: "Paperback Novel",
+                price: 16.00,
+                emoji: "📖",
+                layers: [
+                    { name: "Author Royalty", percentage: 10, color: "#D4A373", concept: "Labor Theory of Value", explanation: "An author might spend a year on a book but only earn $1.60 per copy. This shows that in modern markets, creative labor is often secondary to the costs of distribution and marketing." },
+                    { name: "Editing & Design", percentage: 15, color: "#A3B18A", concept: "Sunk Costs", explanation: "The work to polish the story is done before the first book is printed. These Sunk Costs are a gamble by the publisher that the book will find an audience." },
+                    { name: "Printing & Paper", percentage: 10, color: "#588157", concept: "Economies of Scale", explanation: "Printing 50,000 copies is much cheaper per book than printing 500. Economies of Scale are why bestsellers are so much more profitable for publishers." },
+                    { name: "Marketing & Publicity", percentage: 15, color: "#E9C46A", concept: "Information Asymmetry", explanation: "Book tours and reviews are used to signal that a book is worth your time. This helps overcome Information Asymmetry in a market with millions of competing titles." },
+                    { name: "Retailer Markup", percentage: 40, color: "#F4A261", concept: "Price Discrimination", explanation: "Bookstores take a large cut to cover their rent and staff. They use Price Discrimination by offering 'hardcover' first at a high price, then 'paperback' later for the budget-conscious." },
+                    { name: "Publisher Profit", percentage: 10, color: "#264653", concept: "Market Power", explanation: "Big publishers use their 'backlist' of famous titles to fund new authors. This Market Power allows them to take risks on unknown writers while maintaining overall stability." }
+                ],
+                insight: "Books are 'Experience Goods'—you don't know the value until you've consumed them. This is why publishers rely so heavily on 'social proof' like bestseller lists and celebrity book clubs. They are trying to reduce your 'perceived risk' of spending 10 hours on a bad story.",
+                iceberg: "The physical paper and ink in a $16 book usually cost the publisher less than $1.50."
+            }
+        ];
+
+        const gridView = document.getElementById('grid-view');
+        const detailView = document.getElementById('detail-view');
+        const productContent = document.getElementById('product-content');
+
+        function init() {
+            renderGrid();
+            lucide.createIcons();
+        }
+
+        function renderGrid() {
+            gridView.innerHTML = products.map(p => `
+                <div class="product-card" onclick="showDetail('${p.id}')">
+                    <div class="emoji">${p.emoji}</div>
+                    <h3>${p.name}</h3>
+                    <div class="price">$${p.price.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function showDetail(id) {
+            const p = products.find(x => x.id === id);
+            gridView.style.display = 'none';
+            detailView.style.display = 'block';
+            window.scrollTo(0, 0);
+
+            let layersHtml = p.layers.map((l, i) => `
+                <div class="layer-item">
+                    <button class="layer-trigger" onclick="toggleLayer(${i})">
+                        <div class="layer-info">
+                            <div class="color-dot" style="background-color: ${l.color}"></div>
+                            <span class="layer-name">${l.name}</span>
+                        </div>
+                        <div class="layer-stats">
+                            <span>${l.percentage}%</span>
+                            <span>$${(p.price * l.percentage / 100).toFixed(2)}</span>
+                            <i data-lucide="chevron-down" class="chevron"></i>
+                        </div>
+                    </button>
+                    <div class="layer-content" id="layer-${i}">
+                        <p class="explanation-text">${l.explanation}</p>
+                        <span class="concept-badge">${l.concept}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            let barHtml = p.layers.map(l => `
+                <div class="bar-segment" data-width="${l.percentage}" style="background-color: ${l.color}; width: 0"></div>
+            `).join('');
+
+            productContent.innerHTML = `
+                <div class="detail-header">
+                    <h2>${p.name}</h2>
+                    <span class="retail-price">Retail: $${p.price.toFixed(2)}</span>
+                </div>
+
+                <div class="stacked-bar">
+                    ${barHtml}
+                </div>
+
+                <div class="iceberg-box">
+                    <h4>The Iceberg Fact</h4>
+                    <p>"${p.iceberg}"</p>
+                </div>
+
+                <div class="breakdown-list">
+                    ${layersHtml}
+                </div>
+
+                <div class="insight-section">
+                    <h3>The Economics</h3>
+                    <p class="insight-text">${p.insight}</p>
+                </div>
+            `;
+
+            lucide.createIcons();
+            
+            // Trigger bar animation
+            requestAnimationFrame(() => {
+                document.querySelectorAll('.bar-segment').forEach((el) => {
+                    el.style.width = el.dataset.width + '%';
+                });
+            });
+        }
+
+        function showGrid() {
+            detailView.style.display = 'none';
+            gridView.style.display = 'grid';
+            window.scrollTo(0, 0);
+        }
+
+        function toggleLayer(index) {
+            const content = document.getElementById(`layer-${index}`);
+            const isVisible = content.classList.contains('active');
+            
+            // Close all
+            document.querySelectorAll('.layer-content').forEach(el => el.classList.remove('active'));
+            
+            if (!isVisible) {
+                content.classList.add('active');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
